@@ -1,0 +1,21 @@
+{
+  "name": "Méthode GUAN – Suivi EVA",
+  "short_name": "GUAN EVA",
+  "description": "Application de suivi de la douleur (échelle EVA) par séance selon la méthode GUAN.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf6f2",
+  "theme_color": "#7a1f1f",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192x192/7a1f1f/ffffff.png?text=GUAN",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512x512/7a1f1f/ffffff.png?text=GUAN",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
