@@ -3,8 +3,8 @@
 <title>Méthode GUAN – Suivi EVA</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<style> <link rel="manifest" href="manifest.json">
-
+<link rel="manifest" href="manifest.json">
+<style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#faf6f2;--card:#fff;--fg:#222;--h:#7a1f1f;--line:#ccc}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#181312;--card:#241d1b;--fg:#f1e9e5;--h:#f0a39a;--line:#554643}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#181312;--card:#241d1b;--fg:#f1e9e5;--h:#f0a39a;--line:#554643}
@@ -238,29 +238,17 @@ Xiyan interne|4|2|f|111|299|Creux interne sous la rotule|Arthrose|Moxa si froid 
 30 VB|3|2|d|112|203|Fesse, au tiers externe entre le grand trochanter et l’hiatus sacré|Hanche profonde, douleur vers la jambe|Nerf sciatique proche : puncture profonde par le médecin ; chaleur douce|1
 31 VB|3|2|f|124|255|Face externe de la cuisse, là où l’extrémité du majeur tombe, bras le long du corps|Cuisse externe, lourdeur, froid|Massage doux, étirement du fascia latéral|0`.split('\n').map(l=>{const a=l.split('|');return{n:a[0],r:+a[1],l:+a[2],v:a[3],x:+a[4],y:+a[5],loc:a[6],cr:a[7],care:a[8],w:+a[9]}});
 // examen|à distinguer|conseils|orienter si
-const FICHE=[['Mobilité active et passive, lever le bras, force, cou, sensibilité.','Rupture de la coiffe, cervicalgie, cause cardiaque (épaule gauche à l’effort).','Exercices pendulaires quotidiens sans forcer, éviter le port de charges.','Douleur thoracique, perte brutale de force, traumatisme.'],
-['Flexion, extension, rotation, palpation des épicondyles, préhension.','Épicondylite, épitrochléite, goutte, arthrite infectieuse.','Réduire les gestes répétés, pauses, étirements doux.','Coude rouge et chaud, fièvre, déformation.'],
-['Force de pince, sensibilité des doigts, test de Finkelstein, gonflement.','Fracture du scaphoïde, canal carpien avancé, arthrite inflammatoire.','Attelle, pauses, poste de travail adapté.','Fonte musculaire, engourdissement permanent, raideur matinale longue.'],
-['Marche, appui, rotations de hanche, examen lombaire.','Hernie, cause abdominale ou urinaire, fracture du col, sciatique.','Marche douce, position de repos, éviter l’assise prolongée.','Appui impossible, troubles urinaires, anesthésie en selle.'],
-['Appui, flexion, stabilité, épanchement, chaleur locale.','Lésion du ménisque ou du ligament, arthrite, phlébite.','Renforcer le quadriceps, gérer le poids, vélo doux.','Genou chaud, bloqué ou instable.'],
-['Appui, critères d’Ottawa, mollet, pouls du pied.','Fracture, phlébite, œdème du cœur ou du rein (deux côtés).','Protection, élévation, reprise progressive, équilibre.','Impossible de faire 4 pas, mollet gonflé, deux chevilles enflées.']];
-let fr=0,fl=-1,fp=0;
-function body(v,list){return`<svg viewBox="30 0 140 400" style="width:50%" role="img" aria-label="${v==='f'?'Face':'Dos'}"><g stroke="#e3bfa3" stroke-linecap="round" fill="none"><circle cx="100" cy="42" r="22" fill="#e3bfa3"/><path d="M100 70V195" stroke-width="62"/><path d="M135 82L150 160L160 225L164 255M65 82L50 160L40 225L36 255" stroke-width="17"/><path d="M116 205L120 295L120 375L128 390M84 205L80 295L80 375L72 390" stroke-width="27"/></g>${list.filter(p=>p.v===v).map(p=>{const i=PT.indexOf(p);return`<circle cx="${p.x}" cy="${p.y}" r="${i===fp?7:4.5}" fill="${p.w?'#c0180c':'#0f5c4d'}" stroke="#fff" onclick="pick(${i})"/>`}).join('')}<text x="100" y="12" text-anchor="middle" font-size="11" fill="currentColor">${v==='f'?'FACE':'DOS'}</text></svg>`}
-function pick(i){fp=i;render()}
-function reg(i){fr=i;const j=PT.findIndex(p=>p.r===i&&(fl<0||p.l===fl));fp=j>=0?j:PT.findIndex(p=>p.r===i);if(fp<0)fp=0;render()}
-function logic(i){fl=i;reg(fr)}
-const blocked=()=>P().red.length>0;
-function addPt(){const p=PT[fp];if(!p)return;if(blocked())return fail('Signe d’alerte coché : aucun soin, orientez le patient.');if(p.w===2&&P().ci.includes('Grossesse'))return fail(p.n+' : interdit pendant la grossesse.');
- if(!P().s.length)add();const r=S();const arr=(r.points||'').split(', ').filter(Boolean);if(!arr.includes(p.n)){arr.push(p.n);r.points=arr.join(', ')}save();tab=1;step=2;render();scrollTo(0,0)}
-function advice(){const f=FICHE[fr],c=CARE[fr];copy(`Conseils après la séance (${REG[fr]})\n- À surveiller : ${f[0]}\n- À distinguer : ${f[1]}\n- Conseils : ${f[2]}\n- Soins / exercices : ${c[1]}\n- Orienter vers un médecin si : ${f[3]}\nUrgence (Maroc) : 141 (SAMU) ou 15.`)}
-function atlas(){
- const filtered=PT.filter(p=>p.r===fr&&(fl<0||p.l===fl));
- const p=PT[fp]||filtered[0]||PT[0];
- const lvl=p.w===2?`<span class="pill warn-pill">${WHO[2]}</span>`:p.w===1?`<span class="pill warn-pill">${WHO[0]}</span>`:'<span class="pill">Repère complémentaire</span>';
- const filtHtml=`<div class="duo"><label>Région<select onchange="reg(+this.value)">${REG.map((t,i)=>`<option value="${i}" ${i===fr?'selected':''}>${t}</option>`).join('')}</select></label><label>Logique<select onchange="logic(+this.value)"><option value="-1" ${fl<0?'selected':''}>Toutes</option>${LOG.map((t,i)=>`<option value="${i}" ${i===fl?'selected':''}>${t}</option>`).join('')}</select></label></div>`;
- const listHtml=`<div class="row" style="margin-bottom:8px">${(filtered.length?filtered:PT.filter(x=>x.r===fr)).map(x=>{const idx=PT.indexOf(x);return btn(x.n,`pick(${idx})`,idx===fp?'':'alt')}).join('')}</div>`;
- const svgHtml=`<div class="atlas-wrap">${body('f',filtered.length?filtered:PT)}${body('d',filtered.length?filtered:PT)}</div>`;
- const ficheHtml=`<div class="seance"><b>${esc(p.n)}</b> — ${REG[p.r]} · ${LOG[p.l]}<br>${lvl}<p style="margin:4px 0"><b>Repère :</b> ${esc(p.loc)}</p><p style="margin:4px 0"><b>Critères :</b> ${esc(p.cr)}</p><p style="margin:4px 0"><b>Conduite :</b> ${esc(p.care)}</p>${btn('Ajouter ce point à la séance','addPt()')}</div>`;
- return card('Atlas des points',filtHtml+svgHtml+listHtml+ficheHtml)+card('Repère clinique : '+REG[fr],`<p><b>Examen :</b> ${FICHE[fr][0]}</p><p><b>À distinguer :</b> ${FICHE[fr][1]}</p><p><b>Orienter si :</b> ${FICHE[fr][3]}</p>`)}
+const FICHE=[
+['Mobilité active et passive, lever le bras, force, cou, sensibilité.','Rupture de la coiffe, cervicalgie, cause cardiaque (épaule gauche à l’effort).','Exercices pendulaires quotidiens sans forcer, éviter le port de charges.','Douleur thoracique, perte brutale de force, traumatisme.'],
+['Flexion, extension, rotation, palpation des épicondyles, préhension.','Épicondylite, épitrochléite, goutte, radiculopathie cervicale.','Limiter les gestes répétitifs, étirements doux.','Rougeur chaude marquée, blocage aigu, déficit neurologique.'],
+['Mobilité du poignet et des doigts, test de Tinel/Phalen, sensibilité.','Canal carpien, ténosynovite de De Quervain, arthrose.','Repos relatif, attelle de nuit si conseillée.','Perte de sensibilité permanente, infection locale.'],
+['Mobilité de hanche, douleur à la charge, recherche de déficit.','Arthrose de hanche, bursite, radiculopathie lombaire.','Marche douce adaptée, éviter les positions prolongées.','Fièvre, impossibilité d’appui, troubles sphinctériens.'],
+['Stabilité, épanchement, flexion/extension, douleur rotulienne.','Gonarthrose, lésion méniscale ou ligamentaire, phlébite.','Renforcement doux du quadriceps, éviter les chocs.','Mollet gonflé et douloureux, blocage aigu, fièvre.'],
+['Stabilité, appui, douleur malléolaire, pouls pédieux.','Entorse, fracture, tendinopathie, thrombose.','Protection, élévation, reprise progressive de l’appui.','Impossibilité de faire 4 pas, déformation, signes vasculaires.']
+];
+let fr=0;
+function reg(i){fr=Math.max(0,Math.min(REG.length-1,+i||0));render()}
+function advice(){const c=CARE[fr],f=FICHE[fr];copy(`Conseils après séance (${REG[fr]}) : ${f[2]} Précautions : ${c[0]} Urgence : 141 (SAMU) ou 15.`)}
+function atlas(){return card('Atlas','<p>Sélectionnez une articulation dans l’onglet Soins pour consulter la fiche associée.</p>')}
 render();
 </script></body></html>
